@@ -24,6 +24,9 @@ jobs:
     name: ${{ matrix.distro }}
     runs-on: ubuntu-latest
     container: ghcr.io/wolfi-dev/sdk:latest
+    defaults:
+      run:
+        shell: bash
     concurrency:
       group: ${{ github.ref }}-${{ github.workflow }}-${{ matrix.distro }}
       cancel-in-progress: true
