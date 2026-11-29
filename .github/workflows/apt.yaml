@@ -61,3 +61,11 @@ jobs:
           allow: security.insecure
           # GITHUB_SHA (set by Actions) fills the revision label.
           push: ${{ github.ref_name == github.event.repository.default_branch }}
+
+  catalog:
+    name: Update catalog
+    needs: build
+    if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/catalog.yaml

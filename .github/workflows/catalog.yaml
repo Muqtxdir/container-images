@@ -1,0 +1,43 @@
+---
+# Rebuilds container-images.json and attaches it to the `catalog` release.
+name: catalog
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "**/README.md"
+      - "**/logo.svg"
+      - ".github/scripts/catalog.ts"
+      - ".github/workflows/catalog.yaml"
+
+permissions:
+  contents: write
+
+env:
+  REGISTRY: ghcr.io/muqtxdir/container-images
+  # Each folder here holds image folders: os/apt/debian, tools/deno, …
+  FOLDERS: os/apt os/apk tools
+  ASSETS: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/
+  OUTPUT: container-images.json
+
+jobs:
+  catalog:
+    name: container-images.json
+    runs-on: ubuntu-slim
+    concurrency:
+      group: catalog
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - run: node .github/scripts/catalog.ts
+      - name: Upload to the catalog release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view catalog >/dev/null 2>&1 ||
+            gh release create catalog --target "$GITHUB_SHA" --latest=false \
+              --title "Catalog" --notes "Every image and its builds."
+          gh release upload catalog "$OUTPUT" --clobber

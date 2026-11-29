@@ -31,3 +31,11 @@ jobs:
       config: tools/${{ matrix.tool }}/${{ matrix.tag }}.yaml
       image: ${{ matrix.tool }}
       tags: ${{ matrix.tag }}
+
+  catalog:
+    name: Update catalog
+    needs: publish
+    if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/catalog.yaml
