@@ -1,0 +1,44 @@
+# Alpine Linux base image: apko publish apko.yaml <image:tag>…
+contents:
+  keyring:
+    - https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+  repositories:
+    - https://dl-cdn.alpinelinux.org/alpine/latest-stable/main
+    - https://dl-cdn.alpinelinux.org/alpine/latest-stable/community
+  packages:
+    - alpine-baselayout
+    - alpine-keys
+    - alpine-release
+    - apk-tools
+    - busybox
+    - ca-certificates-bundle
+    - musl-utils
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+      homedir: /home/nonroot
+      shell: /sbin/nologin
+
+entrypoint:
+  command: /bin/sh -l -c
+cmd: exec /bin/sh -l
+
+environment:
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+archs:
+  - amd64
+
+annotations:
+  org.opencontainers.image.title: alpine
+  org.opencontainers.image.description: Alpine Linux is a security-oriented, lightweight Linux distribution based on musl libc and busybox.
+  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.vendor: Muqtxdir
+  org.opencontainers.image.authors: https://github.com/Muqtxdir

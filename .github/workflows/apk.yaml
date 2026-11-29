@@ -1,0 +1,51 @@
+---
+name: apk
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 03:30 UTC, to pick up package updates.
+    - cron: "30 3 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "os/apk/**"
+      - ".github/workflows/apk.yaml"
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/muqtxdir/container-images
+
+jobs:
+  publish:
+    name: ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    container: ghcr.io/wolfi-dev/sdk:latest
+    concurrency:
+      group: ${{ github.ref }}-${{ github.workflow }}-${{ matrix.distro }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: alpine
+            tags: latest stable
+          - distro: wolfi
+            tags: latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | apko login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Publish
+        env:
+          DISTRO: ${{ matrix.distro }}
+          TAGS: ${{ matrix.tags }}
+        run: |
+          refs=()
+          for tag in $TAGS; do refs+=("$REGISTRY/$DISTRO:$tag"); done
+          apko publish "os/apk/$DISTRO/apko.yaml" "${refs[@]}"

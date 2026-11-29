@@ -1,0 +1,40 @@
+# Wolfi base image: apko publish apko.yaml <image:tag>…
+contents:
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  repositories:
+    - https://packages.wolfi.dev/os
+  packages:
+    - wolfi-baselayout
+    - apk-tools
+    - busybox
+    - ca-certificates-bundle
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+      homedir: /home/nonroot
+      shell: /sbin/nologin
+
+entrypoint:
+  command: /bin/sh -l -c
+cmd: exec /bin/sh -l
+
+environment:
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+archs:
+  - amd64
+
+annotations:
+  org.opencontainers.image.title: wolfi
+  org.opencontainers.image.description: Wolfi is a community Linux undistro designed for the container and cloud-native era.
+  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.vendor: Muqtxdir
+  org.opencontainers.image.authors: https://github.com/Muqtxdir
