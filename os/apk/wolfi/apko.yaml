@@ -33,9 +33,10 @@ archs:
   - arm64
 
 annotations:
-  org.opencontainers.image.title: wolfi
-  org.opencontainers.image.description: Wolfi is a community Linux undistro designed for the container and cloud-native era.
-  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.title: Wolfi
+  org.opencontainers.image.description: "Wolfi’s rolling release, with BusyBox and apk."
+  org.opencontainers.image.url: https://muqtxdir.com/containers/wolfi/
+  org.opencontainers.image.documentation: https://github.com/Muqtxdir/container-images/tree/main/os/apk/wolfi
   org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
   org.opencontainers.image.vendor: Muqtxdir
   org.opencontainers.image.authors: https://github.com/Muqtxdir

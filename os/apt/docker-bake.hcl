@@ -3,6 +3,7 @@
 variable "GITHUB_SHA" { default = "" }
 variable "REGISTRY" { default = "ghcr.io/muqtxdir/container-images" }
 variable "REPOSITORY_URL" { default = "https://github.com/Muqtxdir/container-images" }
+variable "SITE_URL" { default = "https://muqtxdir.com/containers" }
 
 target "os" {
   pull       = true
@@ -19,25 +20,26 @@ target "os" {
 }
 
 function "oci_labels" {
-  params = [title, description, version]
+  params = [item]
   result = {
     for key, value in {
-      "org.opencontainers.image.title"       = title
-      "org.opencontainers.image.description" = description
-      "org.opencontainers.image.version"     = version
-      "org.opencontainers.image.url"         = REPOSITORY_URL
-      "org.opencontainers.image.source"      = REPOSITORY_URL
-      "org.opencontainers.image.revision"    = GITHUB_SHA
-      "org.opencontainers.image.vendor"      = "Muqtxdir"
-      "org.opencontainers.image.authors"     = "https://github.com/Muqtxdir"
+      "org.opencontainers.image.title"         = TITLES[item.distro]
+      "org.opencontainers.image.description"   = item.description
+      "org.opencontainers.image.version"       = item.version
+      "org.opencontainers.image.url"           = "${SITE_URL}/${item.distro}/"
+      "org.opencontainers.image.documentation" = "${REPOSITORY_URL}/tree/main/os/apt/${item.distro}"
+      "org.opencontainers.image.source"        = REPOSITORY_URL
+      "org.opencontainers.image.revision"      = GITHUB_SHA
+      "org.opencontainers.image.vendor"        = "Muqtxdir"
+      "org.opencontainers.image.authors"       = "https://github.com/Muqtxdir"
     } : key => value if value != ""
   }
 }
 
 # The same metadata on the image index and manifest.
 function "oci_annotations" {
-  params = [title, description, version]
-  result = [for key, value in oci_labels(title, description, version) : "index,manifest:${key}=${value}"]
+  params = [item]
+  result = [for key, value in oci_labels(item) : "index,manifest:${key}=${value}"]
 }
 
 function "image_tags" {
@@ -45,21 +47,36 @@ function "image_tags" {
   result = [for tag in tags : "${REGISTRY}/${name}:${tag}"]
 }
 
-variable "RELEASES" {
-  default = [
-    { distro = "debian", release = "stable", version = "13", tags = ["stable", "latest", "13"] },
-    { distro = "debian", release = "testing", version = "", tags = ["testing"] },
-    { distro = "debian", release = "unstable", version = "", tags = ["unstable"] },
-    { distro = "ubuntu", release = "lts", version = "26.04", tags = ["lts", "latest", "resolute", "26.04"] },
-    { distro = "ubuntu", release = "rolling", version = "26.10", tags = ["rolling", "stonking", "26.10"] },
-  ]
+variable "TITLES" {
+  default = {
+    debian = "Debian"
+    ubuntu = "Ubuntu"
+  }
 }
 
-variable "DESCRIPTIONS" {
-  default = {
-    debian = "Debian is a Linux distribution that's composed entirely of free and open-source software."
-    ubuntu = "Ubuntu is a Debian-based Linux operating system based on free software."
-  }
+variable "RELEASES" {
+  default = [
+    {
+      distro = "debian", release = "stable", version = "13", tags = ["stable", "latest", "13"],
+      description = "Debian 13, the current stable release."
+    },
+    {
+      distro = "debian", release = "testing", version = "", tags = ["testing"],
+      description = "The next Debian release, while it’s being prepared."
+    },
+    {
+      distro = "debian", release = "unstable", version = "", tags = ["unstable"],
+      description = "Debian’s development branch, where new packages land first."
+    },
+    {
+      distro = "ubuntu", release = "lts", version = "26.04", tags = ["lts", "latest", "resolute", "26.04"],
+      description = "Ubuntu 26.04 LTS, with long-term support."
+    },
+    {
+      distro = "ubuntu", release = "rolling", version = "26.10", tags = ["rolling", "stonking", "26.10"],
+      description = "Ubuntu 26.10, the newest interim release."
+    },
+  ]
 }
 
 target "default" {
@@ -75,6 +92,6 @@ target "default" {
   }
 
   tags        = image_tags(item.distro, item.tags)
-  labels      = oci_labels(item.distro, DESCRIPTIONS[item.distro], item.version)
-  annotations = oci_annotations(item.distro, DESCRIPTIONS[item.distro], item.version)
+  labels      = oci_labels(item)
+  annotations = oci_annotations(item)
 }

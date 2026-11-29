@@ -34,9 +34,10 @@ archs:
   - arm64
 
 annotations:
-  org.opencontainers.image.title: python
-  org.opencontainers.image.description: Python on Wolfi with only the interpreter, no package managers or shell.
-  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.title: Python
+  org.opencontainers.image.description: "Only the Python interpreter: no package manager or shell."
+  org.opencontainers.image.url: https://muqtxdir.com/containers/python/
+  org.opencontainers.image.documentation: https://github.com/Muqtxdir/container-images/tree/main/tools/python
   org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
   org.opencontainers.image.vendor: Muqtxdir
   org.opencontainers.image.authors: https://github.com/Muqtxdir

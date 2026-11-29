@@ -11,6 +11,7 @@ contents:
     - tini
     - bash
     - bash-binsh
+    - apk-tools
 
 accounts:
   groups:
@@ -39,9 +40,10 @@ archs:
   - arm64
 
 annotations:
-  org.opencontainers.image.title: python
-  org.opencontainers.image.description: Python runtime on Wolfi with pip, tini and bash.
-  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.title: Python
+  org.opencontainers.image.description: "Python with pip, tini, bash and apk, for running an app."
+  org.opencontainers.image.url: https://muqtxdir.com/containers/python/
+  org.opencontainers.image.documentation: https://github.com/Muqtxdir/container-images/tree/main/tools/python
   org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
   org.opencontainers.image.vendor: Muqtxdir
   org.opencontainers.image.authors: https://github.com/Muqtxdir

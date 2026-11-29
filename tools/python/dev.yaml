@@ -45,9 +45,10 @@ archs:
   - arm64
 
 annotations:
-  org.opencontainers.image.title: python
-  org.opencontainers.image.description: Python on Wolfi for building and development, with pip, uv, compilers, tini, a shell and build tooling.
-  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.title: Python
+  org.opencontainers.image.description: "For development and builds: adds uv, compilers and git, and starts a shell."
+  org.opencontainers.image.url: https://muqtxdir.com/containers/python/
+  org.opencontainers.image.documentation: https://github.com/Muqtxdir/container-images/tree/main/tools/python
   org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
   org.opencontainers.image.vendor: Muqtxdir
   org.opencontainers.image.authors: https://github.com/Muqtxdir
