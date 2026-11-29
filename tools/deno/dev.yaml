@@ -1,0 +1,47 @@
+contents:
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  repositories:
+    - https://packages.wolfi.dev/os
+  packages:
+    - wolfi-baselayout
+    - ca-certificates-bundle
+    - deno
+    - tini
+    - busybox
+    - bash
+    - apk-tools
+    - git
+    - libstdc++
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+      homedir: /home/nonroot
+
+work-dir: /app
+
+entrypoint:
+  command: /usr/bin/tini --
+cmd: /bin/bash
+
+environment:
+  DENO_DIR: /deno-dir
+  DENO_NO_UPDATE_CHECK: "1"
+  DENO_NO_PROMPT: "1"
+
+archs:
+  - amd64
+
+annotations:
+  org.opencontainers.image.title: deno
+  org.opencontainers.image.description: Deno on Wolfi for building and development, with tini, a shell and build tooling.
+  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.vendor: Muqtxdir
+  org.opencontainers.image.authors: https://github.com/Muqtxdir

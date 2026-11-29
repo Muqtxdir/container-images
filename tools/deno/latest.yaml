@@ -1,0 +1,42 @@
+contents:
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  repositories:
+    - https://packages.wolfi.dev/os
+  packages:
+    - wolfi-baselayout
+    - ca-certificates-bundle
+    - deno
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+      homedir: /home/nonroot
+  run-as: nonroot
+
+work-dir: /app
+
+entrypoint:
+  command: /usr/bin/deno
+cmd: --help
+
+environment:
+  DENO_DIR: /home/nonroot/.cache/deno
+  DENO_NO_UPDATE_CHECK: "1"
+  DENO_NO_PROMPT: "1"
+
+archs:
+  - amd64
+
+annotations:
+  org.opencontainers.image.title: deno
+  org.opencontainers.image.description: Deno runtime on Wolfi, with only what deno needs to run.
+  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.vendor: Muqtxdir
+  org.opencontainers.image.authors: https://github.com/Muqtxdir

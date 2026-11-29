@@ -1,0 +1,53 @@
+---
+# Tool images: apko publishes tools/<tool>/<tag>.yaml as <tool>:<tag>, inside Wolfi's SDK image.
+name: tools
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 04:00 UTC, to pick up package updates.
+    - cron: "0 4 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - ".github/workflows/tools.yaml"
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/muqtxdir/container-images
+
+jobs:
+  publish:
+    name: ${{ matrix.tool }}:${{ matrix.tag }}
+    runs-on: ubuntu-latest
+    container: ghcr.io/wolfi-dev/sdk:latest
+    defaults:
+      run:
+        # Job containers default to sh; the steps use bash.
+        shell: bash
+    concurrency:
+      group: ${{ github.ref }}-${{ github.workflow }}-${{ matrix.tool }}-${{ matrix.tag }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tool: deno
+            tag: latest
+          - tool: deno
+            tag: dev
+    steps:
+      - uses: actions/checkout@v6
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | apko login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Publish
+        env:
+          TOOL: ${{ matrix.tool }}
+          TAG: ${{ matrix.tag }}
+        run: apko publish "tools/$TOOL/$TAG.yaml" "$REGISTRY/$TOOL:$TAG"
