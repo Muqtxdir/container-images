@@ -2,6 +2,7 @@
 contents:
   keyring:
     - https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+    - https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub
   repositories:
     - https://dl-cdn.alpinelinux.org/alpine/latest-stable/main
     - https://dl-cdn.alpinelinux.org/alpine/latest-stable/community
@@ -34,6 +35,7 @@ environment:
 
 archs:
   - amd64
+  - arm64
 
 annotations:
   org.opencontainers.image.title: alpine
