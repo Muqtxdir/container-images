@@ -1,0 +1,52 @@
+contents:
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  repositories:
+    - https://packages.wolfi.dev/os
+  packages:
+    - wolfi-baselayout
+    - ca-certificates-bundle
+    - python-3.15
+    - python-3.15-dev
+    - py3.15-pip
+    - uv
+    - build-base
+    - tini
+    - bash
+    - bash-binsh
+    - apk-tools
+    - git
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+      homedir: /home/nonroot
+
+work-dir: /app
+
+entrypoint:
+  command: /usr/bin/tini --
+cmd: /bin/bash
+
+environment:
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PYTHONUNBUFFERED: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  UV_PYTHON_DOWNLOADS: never
+  UV_LINK_MODE: copy
+
+archs:
+  - amd64
+
+annotations:
+  org.opencontainers.image.title: python
+  org.opencontainers.image.description: Python on Wolfi for building and development, with pip, uv, compilers, tini, a shell and build tooling.
+  org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
+  org.opencontainers.image.vendor: Muqtxdir
+  org.opencontainers.image.authors: https://github.com/Muqtxdir

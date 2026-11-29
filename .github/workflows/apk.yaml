@@ -11,25 +11,15 @@ on:
     paths:
       - "os/apk/**"
       - ".github/workflows/apk.yaml"
+      - ".github/workflows/apko.yaml"
 
 permissions:
   contents: read
   packages: write
 
-env:
-  REGISTRY: ghcr.io/muqtxdir/container-images
-
 jobs:
   publish:
     name: ${{ matrix.distro }}
-    runs-on: ubuntu-latest
-    container: ghcr.io/wolfi-dev/sdk:latest
-    defaults:
-      run:
-        shell: bash
-    concurrency:
-      group: ${{ github.ref }}-${{ github.workflow }}-${{ matrix.distro }}
-      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -38,17 +28,8 @@ jobs:
             tags: latest stable
           - distro: wolfi
             tags: latest
-    steps:
-      - uses: actions/checkout@v6
-      - name: Log in to GHCR
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$TOKEN" | apko login ghcr.io --username "${{ github.actor }}" --password-stdin
-      - name: Publish
-        env:
-          DISTRO: ${{ matrix.distro }}
-          TAGS: ${{ matrix.tags }}
-        run: |
-          refs=()
-          for tag in $TAGS; do refs+=("$REGISTRY/$DISTRO:$tag"); done
-          apko publish "os/apk/$DISTRO/apko.yaml" "${refs[@]}"
+    uses: ./.github/workflows/apko.yaml
+    with:
+      config: os/apk/${{ matrix.distro }}/apko.yaml
+      image: ${{ matrix.distro }}
+      tags: ${{ matrix.tags }}

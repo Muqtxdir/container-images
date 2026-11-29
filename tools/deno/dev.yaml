@@ -8,8 +8,8 @@ contents:
     - ca-certificates-bundle
     - deno
     - tini
-    - busybox
     - bash
+    - bash-binsh
     - apk-tools
     - git
     - libstdc++
@@ -31,6 +31,7 @@ entrypoint:
 cmd: /bin/bash
 
 environment:
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   DENO_DIR: /deno-dir
   DENO_NO_UPDATE_CHECK: "1"
   DENO_NO_PROMPT: "1"

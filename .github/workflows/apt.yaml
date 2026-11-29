@@ -22,7 +22,7 @@ jobs:
     outputs:
       matrix: ${{ steps.json.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Generate JSON matrix
         id: json
         uses: docker/bake-action/subaction/matrix@v7
@@ -41,7 +41,7 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.targets.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
         with:
           # mkosi needs privileges to build the rootfs.

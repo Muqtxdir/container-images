@@ -7,6 +7,9 @@ contents:
     - wolfi-baselayout
     - ca-certificates-bundle
     - deno
+    - tini
+    - bash
+    - bash-binsh
 
 accounts:
   groups:
@@ -22,10 +25,11 @@ accounts:
 work-dir: /app
 
 entrypoint:
-  command: /usr/bin/deno
-cmd: --help
+  command: /usr/bin/tini --
+cmd: /usr/bin/deno
 
 environment:
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   DENO_DIR: /home/nonroot/.cache/deno
   DENO_NO_UPDATE_CHECK: "1"
   DENO_NO_PROMPT: "1"
@@ -35,7 +39,7 @@ archs:
 
 annotations:
   org.opencontainers.image.title: deno
-  org.opencontainers.image.description: Deno runtime on Wolfi, with only what deno needs to run.
+  org.opencontainers.image.description: Deno runtime on Wolfi with tini and bash.
   org.opencontainers.image.url: https://github.com/Muqtxdir/container-images
   org.opencontainers.image.source: https://github.com/Muqtxdir/container-images
   org.opencontainers.image.vendor: Muqtxdir
