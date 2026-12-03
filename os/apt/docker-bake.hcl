@@ -15,7 +15,7 @@ target "os" {
 
   contexts = {
     # system-images' mkosi image: mkosi and the distro keyrings.
-    mkosi-image = "docker-image://ghcr.io/slipspace-infra/system-images/mkosi:latest"
+    mkosi-image = "docker-image://ghcr.io/slipstage/images/mkosi:latest"
   }
 }
 
