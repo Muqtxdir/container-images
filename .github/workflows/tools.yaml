@@ -31,3 +31,5 @@ jobs:
       config: tools/${{ matrix.tool }}/${{ matrix.tag }}.yaml
       image: ${{ matrix.tool }}
       tags: ${{ matrix.tag }}
+    secrets:
+      QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}

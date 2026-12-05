@@ -33,3 +33,5 @@ jobs:
       config: os/apk/${{ matrix.distro }}/apko.yaml
       image: ${{ matrix.distro }}
       tags: ${{ matrix.tags }}
+    secrets:
+      QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
