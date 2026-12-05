@@ -30,7 +30,7 @@ jobs:
         uses: docker/bake-action/subaction/matrix@v7
         with:
           workdir: os/apt
-          fields: tags,labels
+          fields: labels
 
   build:
     name: ${{ matrix.target }} (${{ matrix.arch }})
@@ -85,6 +85,9 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.targets.outputs.matrix) }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Log in to GHCR
         uses: docker/login-action@v4
         with:
@@ -98,8 +101,10 @@ jobs:
           username: ${{ vars.QUAY_USERNAME }}
           password: ${{ secrets.QUAY_PASSWORD }}
       - name: Join <tag>-amd64 and <tag>-arm64 as <tag>
+        working-directory: os/apt
         run: |
-          for image in $IMAGES; do
+          # this runner is amd64, so bake lists the target's images as <registry>/<distro>:<tag>-amd64
+          for image in $(docker buildx bake --print "$TARGET" 2>/dev/null | jq -r '.target[].tags[]'); do
             tag=${image%-amd64}
             docker buildx imagetools create --tag "$tag" "$tag-amd64" "$tag-arm64" \
               --annotation "index:org.opencontainers.image.description=$DESCRIPTION" \
@@ -107,6 +112,6 @@ jobs:
               --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA"
           done
         env:
-          IMAGES: ${{ join(matrix.tags, ' ') }}
+          TARGET: ${{ matrix.target }}
           DESCRIPTION: ${{ matrix.labels['org.opencontainers.image.description'] }}
           SOURCE: ${{ matrix.labels['org.opencontainers.image.source'] }}

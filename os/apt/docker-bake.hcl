@@ -8,21 +8,18 @@ variable "SITE_URL" { default = "https://muqtxdir.com/containers" }
 variable "MKOSI_IMAGE" { default = "docker-image://ghcr.io/slipstage/images/mkosi:latest" }
 
 target "os" {
-  pull       = true
-  dockerfile = "Dockerfile"
+  pull = true
   # Scheduled builds must pick up package updates, not a cached rootfs.
   no-cache-filter = ["rootfs"]
   attest          = ["type=provenance,mode=max", "type=sbom"]
   output          = ["type=image,compression=zstd,oci-mediatypes=true,force-compression=true"]
 }
 
-# MKOSI_IMAGE with apt-transport-oci and zarya's key, so apt can read zarya's archive.
-target "zarya-mkosi" {
-  context    = "zarya"
-  dockerfile = "mkosi.Dockerfile"
-  contexts = {
-    mkosi-image       = MKOSI_IMAGE
-    apt-transport-oci = "https://github.com/Muqtxdir/apt-transport-oci.git#fix/mirror-sources"
+# Extra build contexts, for the distros whose Dockerfile needs them.
+variable "CONTEXTS" {
+  default = {
+    # the oci apt method, to read zarya's archive
+    zarya = { apt-transport-oci = "https://github.com/Muqtxdir/apt-transport-oci.git#fix/mirror-sources" }
   }
 }
 
@@ -106,11 +103,12 @@ target "default" {
 
   # mkosi needs privileges to build the rootfs.
   entitlements = ["security.insecure"]
-  contexts = {
+  dockerfile = "${item.distro}/Dockerfile"
+  contexts = merge({
+    mkosi-image = MKOSI_IMAGE
     distro      = item.distro
     release     = "${item.distro}/${item.release}"
-    mkosi-image = item.distro == "zarya" ? "target:zarya-mkosi" : MKOSI_IMAGE
-  }
+  }, lookup(CONTEXTS, item.distro, {}))
 
   tags        = image_tags(item.distro, item.tags)
   labels      = oci_labels(item)
