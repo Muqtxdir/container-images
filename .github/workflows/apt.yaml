@@ -18,30 +18,36 @@ permissions:
 jobs:
   targets:
     name: Get build targets
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     outputs:
       matrix: ${{ steps.json.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Generate JSON matrix
         id: json
         uses: docker/bake-action/subaction/matrix@v7
         with:
           workdir: os/apt
+          fields: tags,labels
 
   build:
-    name: ${{ matrix.target }}
+    name: ${{ matrix.target }} (${{ matrix.arch }})
     needs: targets
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     concurrency:
-      group: ${{ github.ref }}-${{ github.workflow }}-${{ matrix.target }}
+      group: ${{ github.ref }}-${{ github.workflow }}-${{ matrix.target }}-${{ matrix.arch }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJson(needs.targets.outputs.matrix) }}
+        target: ${{ fromJson(needs.targets.outputs.matrix).*.target }}
+        arch: [amd64, arm64]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: docker/setup-buildx-action@v4
         with:
           # mkosi needs privileges to build the rootfs.
@@ -52,7 +58,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build, and push from the default branch
+      - name: Log in to Quay
+        uses: docker/login-action@v4
+        with:
+          registry: quay.io
+          username: ${{ vars.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+      - name: Build, and push <tag>-<arch> from the default branch
         uses: docker/bake-action@v7
         with:
           source: os/apt
@@ -61,3 +73,40 @@ jobs:
           allow: security.insecure
           # GITHUB_SHA (set by Actions) fills the revision label.
           push: ${{ github.ref_name == github.event.repository.default_branch }}
+
+  # Runs only when every architecture of every target built.
+  manifest:
+    name: ${{ matrix.target }} (manifest)
+    needs: [targets, build]
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.targets.outputs.matrix) }}
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Log in to Quay
+        uses: docker/login-action@v4
+        with:
+          registry: quay.io
+          username: ${{ vars.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+      - name: Join <tag>-amd64 and <tag>-arm64 as <tag>
+        run: |
+          for image in $IMAGES; do
+            tag=${image%-amd64}
+            docker buildx imagetools create --tag "$tag" "$tag-amd64" "$tag-arm64" \
+              --annotation "index:org.opencontainers.image.description=$DESCRIPTION" \
+              --annotation "index:org.opencontainers.image.source=$SOURCE" \
+              --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA"
+          done
+        env:
+          IMAGES: ${{ join(matrix.tags, ' ') }}
+          DESCRIPTION: ${{ matrix.labels['org.opencontainers.image.description'] }}
+          SOURCE: ${{ matrix.labels['org.opencontainers.image.source'] }}

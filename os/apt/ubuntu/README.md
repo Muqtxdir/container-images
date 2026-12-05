@@ -5,19 +5,26 @@ A familiar base with long-term support releases.
 Ubuntu's root filesystem, built with [mkosi](https://github.com/systemd/mkosi) straight from
 the Ubuntu archive. It installs `apt` and a small set of core utilities, without recommended
 packages, documentation, man pages or translations, so you add exactly what your image needs.
-Every tag is listed on the
-[package page](https://github.com/Muqtxdir/container-images/pkgs/container/ubuntu).
 
 ## Usage
 
-Pull it:
+### From GitHub Container Registry
 
 ```sh
 docker image pull ghcr.io/muqtxdir/container-images/ubuntu:lts
 podman image pull ghcr.io/muqtxdir/container-images/ubuntu:lts
 ```
 
-Or build on it:
+### From Quay
+
+```sh
+docker image pull quay.io/muqtxdir/container-images/ubuntu:lts
+podman image pull quay.io/muqtxdir/container-images/ubuntu:lts
+```
+
+### Build on it
+
+Either registry works in `FROM`:
 
 ```dockerfile
 FROM ghcr.io/muqtxdir/container-images/ubuntu:lts
@@ -28,7 +35,13 @@ USER nonroot
 
 ## Details
 
-- **Platforms:** `linux/amd64`
+- **Platforms:** `linux/amd64` and `linux/arm64`, each built natively.
+- **GitHub Container Registry:** `ghcr.io/muqtxdir/container-images/ubuntu`, every tag on its
+  [package page](https://github.com/Muqtxdir/container-images/pkgs/container/ubuntu).
+- **Quay:** `quay.io/muqtxdir/container-images/ubuntu`, every tag on its
+  [repository page](https://quay.io/repository/muqtxdir/container-images/ubuntu?tab=tags).
+- **Tags:** the same on both registries. Each architecture is also tagged on its own, as
+  `<tag>-amd64` and `<tag>-arm64`.
 - **User:** runs as `root`; an unprivileged `nonroot` user (UID and GID 65532, home
   `/home/nonroot`) is ready for `USER nonroot`.
 - **Command:** `/bin/bash`
