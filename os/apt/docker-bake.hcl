@@ -1,9 +1,11 @@
 # APT-based OS images: builds rootfs using mkosi and the APT package manager.
 
 variable "GITHUB_SHA" { default = "" }
-variable "REGISTRY" { default = "ghcr.io/muqtxdir/container-images" }
+variable "REGISTRIES" { default = ["ghcr.io/muqtxdir/container-images", "quay.io/muqtxdir/container-images"] }
 variable "REPOSITORY_URL" { default = "https://github.com/Muqtxdir/container-images" }
 variable "SITE_URL" { default = "https://muqtxdir.com/containers" }
+# mkosi and the distro keyrings, for amd64 and arm64.
+variable "MKOSI_IMAGE" { default = "docker-image://ghcr.io/slipstage/images/mkosi:latest" }
 
 target "os" {
   pull       = true
@@ -12,10 +14,15 @@ target "os" {
   no-cache-filter = ["rootfs"]
   attest          = ["type=provenance,mode=max", "type=sbom"]
   output          = ["type=image,compression=zstd,oci-mediatypes=true,force-compression=true"]
+}
 
+# MKOSI_IMAGE with apt-transport-oci and zarya's key, so apt can read zarya's archive.
+target "zarya-mkosi" {
+  context    = "zarya"
+  dockerfile = "mkosi.Dockerfile"
   contexts = {
-    # system-images' mkosi image: mkosi and the distro keyrings.
-    mkosi-image = "docker-image://ghcr.io/slipstage/images/mkosi:latest"
+    mkosi-image       = MKOSI_IMAGE
+    apt-transport-oci = "https://github.com/Muqtxdir/apt-transport-oci.git#fix/mirror-sources"
   }
 }
 
@@ -44,13 +51,18 @@ function "oci_annotations" {
 
 function "image_tags" {
   params = [name, tags]
-  result = [for tag in tags : "${REGISTRY}/${name}:${tag}"]
+  result = flatten([
+    for registry in REGISTRIES : [
+      for tag in tags : "${registry}/${name}:${tag}-${split("/", BAKE_LOCAL_PLATFORM)[1]}"
+    ]
+  ])
 }
 
 variable "TITLES" {
   default = {
     debian = "Debian"
     ubuntu = "Ubuntu"
+    zarya  = "zarya"
   }
 }
 
@@ -76,6 +88,14 @@ variable "RELEASES" {
       distro = "ubuntu", release = "rolling", version = "26.10", tags = ["rolling", "stonking", "26.10"],
       description = "Ubuntu 26.10, the newest interim release."
     },
+    {
+      distro = "zarya", release = "lts", version = "", tags = ["lts"],
+      description = "zarya LTS, Debian stable from zarya’s own archive at ghcr.io/muqtxdir/zarya-oci."
+    },
+    {
+      distro = "zarya", release = "latest", version = "", tags = ["latest"],
+      description = "zarya latest, Debian testing from zarya’s own archive at ghcr.io/muqtxdir/zarya-oci."
+    },
   ]
 }
 
@@ -87,8 +107,9 @@ target "default" {
   # mkosi needs privileges to build the rootfs.
   entitlements = ["security.insecure"]
   contexts = {
-    distro  = item.distro
-    release = "${item.distro}/${item.release}"
+    distro      = item.distro
+    release     = "${item.distro}/${item.release}"
+    mkosi-image = item.distro == "zarya" ? "target:zarya-mkosi" : MKOSI_IMAGE
   }
 
   tags        = image_tags(item.distro, item.tags)
