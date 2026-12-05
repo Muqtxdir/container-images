@@ -1,5 +1,5 @@
 ---
-# Reusable: apko publishes one config as <registry>/<image>:<tag> for each tag, inside Wolfi's SDK image.
+# Reusable: apko publishes one config as <registry>/<image>:<tag> for each registry and tag, inside Wolfi's SDK image.
 name: apko
 
 on:
@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       image:
-        description: Image name under the registry.
+        description: Image name under each registry.
         required: true
         type: string
       tags:
@@ -18,11 +18,14 @@ on:
         required: false
         type: string
         default: latest
-      registry:
-        description: Registry and namespace to publish to.
+      registries:
+        description: Space-separated registries and namespaces to publish to.
         required: false
         type: string
-        default: ghcr.io/muqtxdir/container-images
+        default: ghcr.io/muqtxdir/container-images quay.io/muqtxdir/container-images
+    secrets:
+      QUAY_PASSWORD:
+        required: true
 
 permissions:
   contents: read
@@ -46,12 +49,20 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: printf '%s' "$TOKEN" | apko login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Log in to Quay
+        env:
+          USERNAME: ${{ vars.QUAY_USERNAME }}
+          TOKEN: ${{ secrets.QUAY_PASSWORD }}
+        run: printf '%s' "$TOKEN" | apko login quay.io --username "$USERNAME" --password-stdin
       - name: Publish
         env:
           CONFIG: ${{ inputs.config }}
-          IMAGE: ${{ inputs.registry }}/${{ inputs.image }}
+          IMAGE: ${{ inputs.image }}
           TAGS: ${{ inputs.tags }}
+          REGISTRIES: ${{ inputs.registries }}
         run: |
           refs=()
-          for tag in $TAGS; do refs+=("$IMAGE:$tag"); done
+          for registry in $REGISTRIES; do
+            for tag in $TAGS; do refs+=("$registry/$IMAGE:$tag"); done
+          done
           apko publish "$CONFIG" "${refs[@]}"

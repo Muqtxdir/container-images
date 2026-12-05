@@ -4,8 +4,7 @@ Everything you need to run a Python app.
 
 [Python](https://www.python.org) 3.15 on a [Wolfi](https://wolfi.dev) base assembled with
 [apko](https://github.com/chainguard-dev/apko). Three tags cover running an app and building
-one. They're listed with their sizes on the
-[package page](https://github.com/Muqtxdir/container-images/pkgs/container/python).
+one.
 
 | Tag | Adds | Runs as | Starts |
 |---|---|---|---|
@@ -15,6 +14,8 @@ one. They're listed with their sizes on the
 
 ## Usage
 
+### From GitHub Container Registry
+
 Run a script from the current directory:
 
 ```sh
@@ -22,7 +23,18 @@ docker run --rm -v "$PWD":/app ghcr.io/muqtxdir/container-images/python:latest p
 podman run --rm -v "$PWD":/app ghcr.io/muqtxdir/container-images/python:latest python3 main.py
 ```
 
-Or install dependencies with `dev` and run on `minimal`:
+### From Quay
+
+The same, from Quay:
+
+```sh
+docker run --rm -v "$PWD":/app quay.io/muqtxdir/container-images/python:latest python3 main.py
+podman run --rm -v "$PWD":/app quay.io/muqtxdir/container-images/python:latest python3 main.py
+```
+
+### Build on it
+
+Either registry works in `FROM`. To install dependencies with `dev` and run on `minimal`:
 
 ```dockerfile
 FROM ghcr.io/muqtxdir/container-images/python:dev AS build
@@ -38,6 +50,10 @@ CMD ["main.py"]
 ## Details
 
 - **Platforms:** `linux/amd64` and `linux/arm64`
+- **GitHub Container Registry:** `ghcr.io/muqtxdir/container-images/python`, every tag
+  with its size on its [package page](https://github.com/Muqtxdir/container-images/pkgs/container/python).
+- **Quay:** `quay.io/muqtxdir/container-images/python`, every tag on its
+  [repository page](https://quay.io/repository/muqtxdir/container-images/python?tab=tags).
 - **Working directory:** `/app`
 - **User:** `minimal` and `latest` run as `nonroot` (UID and GID 65532, home
   `/home/nonroot`); `dev` runs as `root`.
