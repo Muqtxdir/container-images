@@ -4,8 +4,9 @@ Debian, from zarya's own archive in an OCI registry.
 
 zarya's root filesystem, built with [mkosi](https://github.com/systemd/mkosi) from
 [zarya](https://github.com/Muqtxdir/zarya)'s copy of Debian at
-`ghcr.io/muqtxdir/zarya-oci`, read by apt through
-[apt-transport-oci](https://github.com/Muqtxdir/apt-transport-oci). It installs only the
+`ghcr.io/muqtxdir/zarya-oci` and `quay.io/muqtxdir/zarya-oci`, read by apt through
+[apt-transport-oci](https://github.com/Muqtxdir/apt-transport-oci). apt spreads its downloads
+evenly over both registries, and falls back to the other when one fails. It installs only the
 required packages, `apt` and `ca-certificates`, without recommended packages, documentation,
 man pages or translations, so you add exactly what your image needs.
 
