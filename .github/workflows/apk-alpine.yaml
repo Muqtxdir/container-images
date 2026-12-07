@@ -1,0 +1,36 @@
+---
+name: apk alpine
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 03:30 UTC, to pick up package updates.
+    - cron: "30 3 * * 1"
+  push:
+    paths:
+      - "os/apk/alpine/**"
+      - ".github/workflows/apk-alpine.yaml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  alpine:
+    uses: Muqtxdir/gh-ci/.github/workflows/build-apko-image.yml@main
+    with:
+      config: os/apk/alpine/apko.yaml
+      images: |
+        ghcr.io/muqtxdir/container-images/alpine:latest
+        ghcr.io/muqtxdir/container-images/alpine:stable
+        quay.io/muqtxdir/container-images/alpine:latest
+        quay.io/muqtxdir/container-images/alpine:stable
+      push: ${{ github.ref_name == github.event.repository.default_branch }}
+    secrets:
+      registry-auth: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+        - registry: quay.io
+          username: ${{ vars.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}

@@ -1,0 +1,34 @@
+---
+name: apt ubuntu
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 03:00 UTC, to pick up package updates.
+    - cron: "0 3 * * 1"
+  push:
+    paths:
+      - "os/apt/ubuntu/**"
+      - ".github/workflows/apt-ubuntu.yaml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ubuntu:
+    uses: Muqtxdir/gh-ci/.github/workflows/bake-docker-images.yml@main
+    with:
+      workdir: os/apt/ubuntu
+      # mkosi needs privileges to build the rootfs.
+      allow: security.insecure
+      arm64: true
+      push: ${{ github.ref_name == github.event.repository.default_branch }}
+    secrets:
+      registry-auth: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+        - registry: quay.io
+          username: ${{ vars.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
