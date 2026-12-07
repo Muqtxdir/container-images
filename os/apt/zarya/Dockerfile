@@ -16,14 +16,12 @@ SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 # mkosi's apt needs the oci method and zarya's key, and copies both into the image.
 COPY --link --from=method /oci /usr/lib/apt/methods/oci
-COPY --link --from=distro zarya.pgp /usr/share/keyrings/zarya.pgp
+COPY --link zarya.pgp /usr/share/keyrings/zarya.pgp
 
 RUN --security=insecure \
-    --mount=type=bind,from=distro,target=/src/apt/distro \
-    --mount=type=bind,source=mkosi.conf,target=/src/apt/mkosi.conf \
-    --mount=type=bind,source=mkosi.extra,target=/src/apt/mkosi.extra \
+    --mount=type=bind,target=/src/distro \
     --mount=type=bind,from=release,target=/src/release \
-    ["mkosi", "-C", "/src/apt/distro", "--include=/src/release", "build"]
+    ["mkosi", "-C", "/src/distro", "--include=/src/release", "build"]
 
 FROM scratch AS image
 

@@ -1,0 +1,34 @@
+---
+name: apk wolfi
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 03:30 UTC, to pick up package updates.
+    - cron: "30 3 * * 1"
+  push:
+    paths:
+      - "os/apk/wolfi/**"
+      - ".github/workflows/apk-wolfi.yaml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  wolfi:
+    uses: Muqtxdir/gh-ci/.github/workflows/build-apko-image.yml@main
+    with:
+      config: os/apk/wolfi/apko.yaml
+      images: |
+        ghcr.io/muqtxdir/container-images/wolfi:latest
+        quay.io/muqtxdir/container-images/wolfi:latest
+      push: ${{ github.ref_name == github.event.repository.default_branch }}
+    secrets:
+      registry-auth: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+        - registry: quay.io
+          username: ${{ vars.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
