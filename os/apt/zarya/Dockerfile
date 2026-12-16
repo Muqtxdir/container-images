@@ -1,21 +1,10 @@
 # syntax=docker/dockerfile:1.28
 
-# apt reads zarya's archive through apt-transport-oci.
-FROM golang AS method
-
-ENV CGO_ENABLED=0
-
-RUN --mount=type=bind,from=apt-transport-oci,target=/src \
-    --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
-    ["go", "-C", "/src", "build", "-trimpath", "-ldflags=-s -w", "-o", "/oci", "./cmd/usr-lib-apt-methods-oci"]
-
 FROM mkosi-image AS rootfs
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
-# mkosi's apt needs the oci method and zarya's key, and copies both into the image.
-COPY --link --from=method /oci /usr/lib/apt/methods/oci
+# mkosi's apt needs zarya's key, and copies it into the image.
 COPY --link zarya.pgp /usr/share/keyrings/zarya.pgp
 
 RUN --security=insecure \

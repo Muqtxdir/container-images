@@ -47,11 +47,9 @@ target "default" {
   # mkosi needs privileges to build the rootfs.
   entitlements = ["security.insecure"]
   contexts = {
-    # mkosi and the distro keyrings, for amd64 and arm64
+    # mkosi, the distro keyrings and apt-transport-oci, for amd64 and arm64
     mkosi-image = "docker-image://ghcr.io/muqtxdir/gh-ci/mkosi-ci:latest"
     release     = item.release
-    # the oci apt method, to read zarya's archive
-    apt-transport-oci = "https://github.com/AkihiroSuda/apt-transport-oci.git#master"
   }
 
   attest      = ["type=provenance,mode=max", "type=sbom"]
