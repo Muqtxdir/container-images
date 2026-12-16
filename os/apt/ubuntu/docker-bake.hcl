@@ -52,7 +52,7 @@ target "default" {
   entitlements = ["security.insecure"]
   contexts = {
     # mkosi and the distro keyrings, for amd64 and arm64
-    mkosi-image = "docker-image://ghcr.io/slipstage/images/mkosi:latest"
+    mkosi-image = "docker-image://ghcr.io/muqtxdir/gh-ci/mkosi-ci:latest"
     release     = item.release
   }
 
